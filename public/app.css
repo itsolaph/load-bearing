@@ -415,6 +415,7 @@ dialog[open] { animation: pop .18s ease-out; }
   .head-actions { justify-content: space-between; }
   .radius-head .seg { align-self: flex-start; }
   .row2 { grid-template-columns: 1fr; }
+  .toast { bottom: 76px; }
   .hub { width: 104px; height: 104px; }
   .hub-n { font-size: 24px; }
   .node { width: 100%; }
