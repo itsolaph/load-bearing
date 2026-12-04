@@ -1,0 +1,27 @@
+{
+  "name": "load-bearing",
+  "version": "1.0.0",
+  "description": "Find the team decisions that were resting on an assumption that just broke.",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test tests/",
+    "dev": "netlify dev --offline --port 8920",
+    "typecheck": "tsc --noEmit"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "private": "true",
+  "dependencies": {
+    "@netlify/database": "^2.0.4",
+    "@netlify/functions": "^6.1.2"
+  },
+  "devDependencies": {
+    "@netlify/database-dev": "^1.0.2",
+    "@types/node": "^26.6.11",
+    "netlify-cli": "^27.23.0",
+    "playwright-core": "^1.65.2",
+    "typescript": "^5.9.3"
+  }
+}
