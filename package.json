@@ -18,6 +18,7 @@
     "@netlify/functions": "^6.1.2"
   },
   "devDependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.0",
     "@netlify/database-dev": "^1.0.2",
     "@types/node": "^26.6.11",
     "netlify-cli": "^27.23.0",

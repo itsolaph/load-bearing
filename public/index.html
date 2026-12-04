@@ -1,1 +1,263 @@
-<!doctype html><title>Load-Bearing</title><p>soon</p>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Load-Bearing: see what rests on what you believe</title>
+<meta name="description" content="A decision ledger for small teams. Tie every decision to the assumptions under it, and see everything that moves when one of them stops being true.">
+<meta name="theme-color" content="#090909">
+<link rel="preload" href="/fonts/dm-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/app.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <a class="brand" href="/" aria-label="Load-Bearing home">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="2" y="17" width="22" height="5" rx="2.5" fill="#0077E4"/><rect x="5" y="4" width="4" height="13" rx="2" fill="#fff"/><rect x="17" y="4" width="4" height="13" rx="2" fill="#fff" opacity=".55"/></svg>
+    <span>Load-Bearing</span>
+  </a>
+  <nav class="pillnav" aria-label="Board sections" data-board-only hidden>
+    <a href="#today">Today</a>
+    <a href="#map">Assumptions</a>
+    <a href="#decisions">Decisions</a>
+    <a href="#ledger">Ledger</a>
+  </nav>
+  <button class="btn btn-primary" id="open-board" type="button" data-open-board>
+    <span id="open-board-label">Open the sample board</span>
+    <span class="btn-dot" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 12 12"><path d="M3 9 9 3M4 3h5v5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span>
+  </button>
+</header>
+
+<main id="main">
+
+  <section id="intro" class="intro" hidden>
+    <div class="glow" aria-hidden="true"></div>
+    <p class="eyebrow"><span class="eyebrow-dot"></span>A decision ledger for small teams</p>
+    <h1>Every decision rests on <em>something you believed.</em></h1>
+    <p class="lede">Load-Bearing ties each of your team's decisions to the assumptions under it. When one of them stops being true, you see every decision that was resting on it, including the ones two steps away, before anyone builds on them again.</p>
+    <div class="intro-cta">
+      <button class="btn btn-primary btn-lg" type="button" data-open-board>Open the sample board</button>
+      <a class="btn btn-ghost btn-lg" href="#how">How it works</a>
+    </div>
+
+    <div id="how" class="how">
+      <article class="card how-card">
+        <span class="how-n">1</span>
+        <h2>Write down what you're assuming</h2>
+        <p>"Phones are under 30% of booking traffic." Give it an owner and a recheck date. The assumptions holding up the most decisions sit at the top.</p>
+      </article>
+      <article class="card how-card">
+        <span class="how-n">2</span>
+        <h2>Say what each decision rests on</h2>
+        <p>A decision can rest on assumptions or on other decisions. "Launch on 2 March" rests on "build the tablet app first", which rests on that traffic number.</p>
+      </article>
+      <article class="card how-card">
+        <span class="how-n">3</span>
+        <h2>Break it, look, then commit</h2>
+        <p>Mark an assumption broken and you get a dry run first: the decisions that would go back to review, and the path that connects each one. Then commit or walk away.</p>
+      </article>
+    </div>
+    <p class="intro-note">The sample board is a made-up seven-person team. You get your own copy, so nothing you change touches anyone else's.</p>
+  </section>
+
+  <section id="board" hidden aria-busy="true">
+
+    <section id="today" class="today">
+      <div class="glow" aria-hidden="true"></div>
+      <p class="eyebrow"><span class="eyebrow-dot"></span><span id="board-name">Tidewater</span> · <span id="today-date"></span></p>
+      <h1 id="today-title">Here's what needs a look today.</h1>
+      <p class="lede" id="today-lede"></p>
+
+      <div class="tiles">
+        <div class="card tile" data-tile="in_review"><span class="tile-n" id="t-review">0</span><span class="tile-l">decisions waiting for review</span></div>
+        <div class="card tile" data-tile="not_holding"><span class="tile-n" id="t-not">0</span><span class="tile-l">assumptions not holding</span></div>
+        <div class="card tile" data-tile="overdue"><span class="tile-n" id="t-overdue">0</span><span class="tile-l">assumptions past their recheck date</span></div>
+        <div class="card tile" data-tile="standing"><span class="tile-n" id="t-standing">0</span><span class="tile-l">decisions standing</span></div>
+      </div>
+
+      <div class="card callout" id="callout" hidden>
+        <span class="avatar" id="callout-avatar" aria-hidden="true"></span>
+        <div class="callout-body">
+          <p class="callout-meta"><strong id="callout-actor"></strong> left a note on <span class="code" id="callout-code"></span> <span id="callout-when"></span></p>
+          <p class="callout-text" id="callout-text"></p>
+          <p class="callout-vs" id="callout-vs"></p>
+        </div>
+        <button class="btn btn-primary" type="button" id="callout-go">Check it</button>
+      </div>
+    </section>
+
+    <section id="map" class="split" aria-label="Assumptions and what rests on them">
+      <div class="card panel assumptions">
+        <div class="panel-head">
+          <div>
+            <h2>Assumptions</h2>
+            <p class="panel-sub">Sorted by how much rests on them</p>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" id="add-assumption">Add</button>
+        </div>
+        <ol class="alist" id="alist"></ol>
+      </div>
+
+      <div class="card panel radius">
+        <div class="panel-head radius-head">
+          <div class="radius-title">
+            <p class="panel-sub" id="sel-meta"></p>
+            <h2 id="sel-statement"></h2>
+          </div>
+          <div class="seg" role="group" aria-label="Set status">
+            <button type="button" class="seg-b" data-status="holds">Holds</button>
+            <button type="button" class="seg-b" data-status="shaky">Shaky</button>
+            <button type="button" class="seg-b" data-status="broken">Broken</button>
+          </div>
+        </div>
+        <p class="radius-sum" id="radius-sum"></p>
+        <div class="graph" id="graph" role="img" aria-label="Decisions resting on the selected assumption">
+          <svg class="graph-lines" id="graph-lines" aria-hidden="true"></svg>
+          <div class="graph-nodes" id="graph-nodes"></div>
+        </div>
+        <ul class="legend" aria-label="Legend">
+          <li><span class="dot s-standing"></span>Standing</li>
+          <li><span class="dot s-reaffirmed"></span>Reaffirmed</li>
+          <li><span class="dot s-review"></span>In review</li>
+          <li><span class="dot s-revised"></span>Revised</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="decisions" class="card panel decisions" aria-label="Decisions">
+      <div class="panel-head">
+        <div>
+          <h2>Decisions</h2>
+          <p class="panel-sub">What the team decided, and what it rests on</p>
+        </div>
+        <div class="head-actions">
+          <div class="tabs" role="tablist" aria-label="Filter decisions">
+            <button type="button" role="tab" class="tab" data-filter="review" aria-selected="true">In review <span class="tab-n" id="n-review">0</span></button>
+            <button type="button" role="tab" class="tab" data-filter="all" aria-selected="false">All <span class="tab-n" id="n-all">0</span></button>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" id="add-decision">Add</button>
+        </div>
+      </div>
+      <ol class="dlist" id="dlist"></ol>
+      <p class="empty" id="d-empty" hidden>Nothing is waiting for review. Every decision on this board still rests on things that hold.</p>
+    </section>
+
+    <section id="ledger" class="card panel ledger" aria-label="Ledger">
+      <div class="panel-head">
+        <div>
+          <h2>Ledger</h2>
+          <p class="panel-sub">Every change on this board, newest first. Nothing gets edited after the fact.</p>
+        </div>
+      </div>
+      <ol class="elist" id="elist"></ol>
+    </section>
+  </section>
+
+  <section id="missing" class="intro" hidden>
+    <div class="glow" aria-hidden="true"></div>
+    <h1>This board <em>isn't here.</em></h1>
+    <p class="lede" id="missing-text">Boards nobody opens for 45 days are cleared. You can start a fresh copy of the sample.</p>
+    <div class="intro-cta"><button class="btn btn-primary btn-lg" type="button" data-open-board data-fresh>Start a fresh board</button></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Built for Netlify Unwrapped. Boards, the dependency walk and the ledger all live in Netlify Database (Postgres).</p>
+  <p><a href="https://github.com/itsolaph/load-bearing">Source</a> · Type is <a href="https://github.com/googlefonts/dm-fonts">DM Sans</a> (OFL) · The sample team and its numbers are made up.</p>
+</footer>
+
+<dialog id="dlg-status" closedby="any" aria-labelledby="ds-title">
+  <form method="dialog" class="dlg" id="ds-form">
+    <header class="dlg-head">
+      <p class="panel-sub" id="ds-sub"></p>
+      <h2 id="ds-title"></h2>
+      <button class="x" value="cancel" formnovalidate aria-label="Close">×</button>
+    </header>
+    <div class="dlg-body">
+      <p class="dry" id="ds-dry"><span class="dry-tag">Dry run</span> <span id="ds-dry-text">Checking what rests on this…</span></p>
+      <ol class="hits" id="ds-hits"></ol>
+      <label class="field"><span>What changed?</span>
+        <textarea id="ds-note" rows="2" maxlength="400" placeholder="November traffic report: phones were 41% of bookings."></textarea></label>
+      <label class="field"><span>Your name</span>
+        <input id="ds-actor" maxlength="40" autocomplete="nickname" placeholder="Mara"></label>
+    </div>
+    <footer class="dlg-foot">
+      <button class="btn btn-ghost" value="cancel" formnovalidate>Leave it as it is</button>
+      <button class="btn btn-primary" id="ds-commit" value="commit">Commit</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog id="dlg-resolve" closedby="any" aria-labelledby="dr-title">
+  <form method="dialog" class="dlg" id="dr-form">
+    <header class="dlg-head">
+      <p class="panel-sub" id="dr-sub"></p>
+      <h2 id="dr-title"></h2>
+      <button class="x" value="cancel" formnovalidate aria-label="Close">×</button>
+    </header>
+    <div class="dlg-body">
+      <p class="why" id="dr-why"></p>
+      <label class="field"><span id="dr-note-label">Why does it still stand?</span>
+        <textarea id="dr-note" rows="3" maxlength="400" required></textarea></label>
+      <label class="field"><span>Your name</span>
+        <input id="dr-actor" maxlength="40" autocomplete="nickname"></label>
+    </div>
+    <footer class="dlg-foot">
+      <button class="btn btn-ghost" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn btn-primary" id="dr-commit" value="commit">Save</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog id="dlg-add-a" closedby="any" aria-labelledby="da-title">
+  <form method="dialog" class="dlg" id="da-form">
+    <header class="dlg-head">
+      <h2 id="da-title">New assumption</h2>
+      <button class="x" value="cancel" formnovalidate aria-label="Close">×</button>
+    </header>
+    <div class="dlg-body">
+      <label class="field"><span>What does the team believe is true?</span>
+        <textarea id="da-statement" rows="2" maxlength="200" required placeholder="Most of our gyms close the front desk by 10pm."></textarea></label>
+      <div class="row2">
+        <label class="field"><span>Owner</span><input id="da-owner" maxlength="40" placeholder="Priya"></label>
+        <label class="field"><span>Recheck every (days)</span><input id="da-days" type="number" min="1" max="365" value="30" inputmode="numeric"></label>
+      </div>
+    </div>
+    <footer class="dlg-foot">
+      <button class="btn btn-ghost" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn btn-primary" value="commit">Add assumption</button>
+    </footer>
+  </form>
+</dialog>
+
+<dialog id="dlg-add-d" closedby="any" aria-labelledby="dd-title">
+  <form method="dialog" class="dlg" id="dd-form">
+    <header class="dlg-head">
+      <h2 id="dd-title">New decision</h2>
+      <button class="x" value="cancel" formnovalidate aria-label="Close">×</button>
+    </header>
+    <div class="dlg-body">
+      <label class="field"><span>What did you decide?</span>
+        <input id="dd-title-in" maxlength="160" required placeholder="Offer a 14-day free trial instead of a demo call."></label>
+      <label class="field"><span>Why</span>
+        <textarea id="dd-why" rows="2" maxlength="600"></textarea></label>
+      <label class="field"><span>Owner</span><input id="dd-owner" maxlength="40"></label>
+      <fieldset class="field picks">
+        <legend>It rests on (pick at least one)</legend>
+        <div class="pick-list" id="dd-picks"></div>
+      </fieldset>
+      <p class="form-err" id="dd-err" role="alert"></p>
+    </div>
+    <footer class="dlg-foot">
+      <button class="btn btn-ghost" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn btn-primary" value="commit">Add decision</button>
+    </footer>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
