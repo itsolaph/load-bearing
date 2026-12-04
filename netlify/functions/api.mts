@@ -52,6 +52,30 @@ async function boardId(slug: string): Promise<number> {
   return Number(rows[0].id);
 }
 
+// Boards are anonymous, so every write route checks the board still has room.
+// The sample board starts at 10 assumptions, 16 decisions and a few dozen events.
+const LIMITS = { assumptions: 80, decisions: 160, eventsPerHour: 300, events: 4000 };
+
+async function writableBoard(slug: string): Promise<number> {
+  const id = await boardId(slug);
+  const [c] = await db.sql<{ a: number; d: number; eh: number; e: number }>`
+    SELECT (SELECT COUNT(*)::int FROM assumptions WHERE board_id = ${id}) AS a,
+           (SELECT COUNT(*)::int FROM decisions WHERE board_id = ${id}) AS d,
+           (SELECT COUNT(*)::int FROM events WHERE board_id = ${id} AND at > NOW() - INTERVAL '1 hour') AS eh,
+           (SELECT COUNT(*)::int FROM events WHERE board_id = ${id}) AS e`;
+  if (c.e >= LIMITS.events) throw new HttpError(429, "This board's ledger is full. Start a fresh board to keep going.");
+  if (c.eh >= LIMITS.eventsPerHour) throw new HttpError(429, "That's a lot of changes for one hour. Try again in a little while.");
+  return id;
+}
+
+async function roomFor(id: number, kind: "assumptions" | "decisions"): Promise<void> {
+  const [{ n }] =
+    kind === "assumptions"
+      ? await db.sql<{ n: number }>`SELECT COUNT(*)::int AS n FROM assumptions WHERE board_id = ${id}`
+      : await db.sql<{ n: number }>`SELECT COUNT(*)::int AS n FROM decisions WHERE board_id = ${id}`;
+  if (n >= LIMITS[kind]) throw new HttpError(429, `This board holds up to ${LIMITS[kind]} ${kind}.`);
+}
+
 // ---------- boards ----------
 
 async function createBoard(): Promise<Response> {
@@ -112,7 +136,7 @@ async function readBoard(slug: string): Promise<Response> {
 // ---------- assumptions ----------
 
 async function setStatus(slug: string, code: string, req: Request): Promise<Response> {
-  const id = await boardId(slug);
+  const id = await writableBoard(slug);
   const b = await body(req);
   const status = String(b.status ?? "");
   if (!STATUSES.has(status)) throw new HttpError(400, "status must be holds, shaky or broken");
@@ -140,7 +164,8 @@ async function setStatus(slug: string, code: string, req: Request): Promise<Resp
 }
 
 async function addAssumption(slug: string, req: Request): Promise<Response> {
-  const id = await boardId(slug);
+  const id = await writableBoard(slug);
+  await roomFor(id, "assumptions");
   const b = await body(req);
   const statement = text(b.statement, "statement", 200);
   const owner = text(b.owner, "owner", 40, false);
@@ -163,7 +188,8 @@ async function addAssumption(slug: string, req: Request): Promise<Response> {
 // ---------- decisions ----------
 
 async function addDecision(slug: string, req: Request): Promise<Response> {
-  const id = await boardId(slug);
+  const id = await writableBoard(slug);
+  await roomFor(id, "decisions");
   const b = await body(req);
   const title = text(b.title, "title", 160);
   const rationale = text(b.rationale, "rationale", 600, false);
@@ -208,7 +234,7 @@ async function addDecision(slug: string, req: Request): Promise<Response> {
 }
 
 async function resolveDecision(slug: string, code: string, req: Request): Promise<Response> {
-  const id = await boardId(slug);
+  const id = await writableBoard(slug);
   const b = await body(req);
   const action = String(b.action ?? "");
   if (action !== "reaffirm" && action !== "revise") throw new HttpError(400, "action must be reaffirm or revise");
