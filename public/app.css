@@ -136,11 +136,15 @@ button, input, textarea { font: inherit; color: inherit; }
 /* ---------- top bar ---------- */
 .topbar {
   position: sticky; top: 0; z-index: 20;
-  display: flex; align-items: center; justify-content: space-between; gap: 16px;
-  padding: 16px var(--gutter);
-  background: linear-gradient(var(--bg) 40%, rgba(9, 9, 9, 0));
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 14px var(--gutter);
+  background: rgba(9, 9, 9, .86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line-soft);
 }
-.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; letter-spacing: -0.02em; text-decoration: none; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; letter-spacing: -0.02em; text-decoration: none; white-space: nowrap; flex: none; }
+.brand svg { flex: none; }
 .pillnav {
   display: flex; gap: 2px; padding: 5px;
   border: 1px solid var(--line); border-radius: var(--r-pill);
@@ -335,6 +339,7 @@ dialog {
   width: min(560px, calc(100vw - 24px));
   max-height: calc(100dvh - 32px);
   padding: 0;
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 28px;
   background: #121212;
@@ -343,14 +348,14 @@ dialog {
   overscroll-behavior: contain;
 }
 dialog::backdrop { background: rgba(0, 0, 0, .6); backdrop-filter: blur(4px); overflow: hidden; overscroll-behavior: contain; }
-dialog[open] { animation: pop .18s ease-out; }
+dialog[open] { display: flex; flex-direction: column; animation: pop .18s ease-out; }
 @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
-.dlg { display: flex; flex-direction: column; }
-.dlg-head { position: relative; padding: 22px 56px 6px 24px; }
+.dlg { display: flex; flex-direction: column; max-height: calc(100dvh - 32px); min-height: 0; width: 100%; }
+.dlg-head { flex: none; position: relative; padding: 22px 56px 8px 24px; }
 .dlg-head h2 { font-size: 21px; line-height: 1.3; }
 .x { position: absolute; right: 14px; top: 14px; width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--glass-2); font-size: 20px; line-height: 1; cursor: pointer; }
-.dlg-body { padding: 12px 24px; display: flex; flex-direction: column; gap: 14px; }
-.dlg-foot { padding: 14px 24px 22px; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+.dlg-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 24px; display: flex; flex-direction: column; gap: 14px; }
+.dlg-foot { flex: none; padding: 14px 24px 20px; border-top: 1px solid var(--line-soft); background: #121212; display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
 .dry { font-size: 15px; color: var(--muted); display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 .dry strong { color: var(--ink); }
 .dry-tag { font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: var(--r-pill); background: var(--blue-soft); color: #7cbcff; border: 1px solid rgba(0, 119, 228, .45); }
@@ -390,7 +395,7 @@ dialog[open] { animation: pop .18s ease-out; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.err { border-color: rgba(255, 70, 73, .6); }
 
-.foot { max-width: var(--max); width: 100%; margin: 0 auto; padding: 24px var(--gutter) 40px; color: var(--faint); font-size: 13px; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line-soft); }
+.foot { max-width: var(--max); width: 100%; margin: 0 auto; padding: 24px var(--gutter) 72px; color: var(--faint); font-size: 13px; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--line-soft); }
 
 /* ---------- responsive ---------- */
 @media (max-width: 1020px) {
@@ -401,9 +406,15 @@ dialog[open] { animation: pop .18s ease-out; }
 }
 @media (max-width: 720px) {
   .how { grid-template-columns: 1fr; margin-top: 32px; }
-  .topbar { padding-top: 12px; padding-bottom: 12px; }
-  .brand span { font-size: 17px; }
-  #open-board { padding: 8px 14px; font-size: 14px; }
+  .topbar { padding-top: 11px; padding-bottom: 11px; gap: 8px; }
+  .brand { gap: 8px; }
+  .brand span { font-size: 16px; }
+  #open-board { padding: 7px 12px; font-size: 13px; }
+  .dlg-head { padding: 18px 50px 8px 18px; }
+  .dlg-head h2 { font-size: 19px; }
+  .dlg-body { padding: 10px 18px; gap: 12px; }
+  .dlg-foot { padding: 12px 18px 16px; }
+  .hits { max-height: 190px; }
   #open-board .btn-dot { display: none; }
   .tile { padding: 16px 18px; border-radius: 24px; }
   .tile-l { font-size: 13px; }

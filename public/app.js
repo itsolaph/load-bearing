@@ -724,10 +724,14 @@ function wire() {
     } catch (e) { toast(e.message, true); }
   });
 
-  let w = 0;
+  let w = 0, raf = 0;
   new ResizeObserver(([entry]) => {
     const nw = Math.round(entry.contentRect.width);
-    if (nw !== w && state.data) { w = nw; renderRadius(); }
+    if (nw !== w && state.data) {
+      w = nw;
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => renderRadius());
+    }
   }).observe($("#graph"));
 }
 
